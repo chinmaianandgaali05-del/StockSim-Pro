@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StockSim Pro – Term 2</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: "#ecfeff",
+                100: "#cffafe",
+                200: "#a5f3fc",
+                300: "#67e8f9",
+                400: "#22d3ee",
+                500: "#06b6d4",
+                600: "#0891b2",
+                700: "#0e7490",
+                800: "#155e75",
+                900: "#164e63",
+              },
+            },
+            boxShadow: {
+              glow: "0 0 0 1px rgba(34,211,238,.25), 0 14px 42px rgba(0,0,0,.45)",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+      :root {
+        --bg: #020617;
+      }
+      html,
+      body {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+          "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      }
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #1f2937;
+        border-radius: 999px;
+        border: 2px solid #0b1220;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0b1220;
+      }
+    </style>
+
+    <!-- Chart.js (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  </head>
+
+  <body class="min-h-screen bg-slate-950 text-slate-100 selection:bg-brand-500/30">
+    <div id="appShell" class="min-h-screen">
+      <!-- Top bar (mobile) -->
+      <header
+        class="sticky top-0 z-30 border-b border-slate-800/70 bg-slate-950/70 backdrop-blur md:hidden"
+      >
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+          <button
+            id="mobileNavBtn"
+            class="rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-sm font-semibold hover:bg-slate-900"
+          >
+            Menu
+          </button>
+          <div class="flex items-center gap-2">
+            <div
+              class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-slate-950 font-black"
+            >
+              S
+            </div>
+            <div class="leading-tight">
+              <div class="text-sm font-semibold">StockSim Pro</div>
+              <div class="text-xs text-slate-400">Term 2</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-400">Wallet</div>
+            <div id="walletMini" class="text-sm font-semibold">—</div>
+          </div>
+        </div>
+      </header>
+
+      <div
+        class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 md:flex-row md:gap-6 md:px-6 md:py-8"
+      >
+        <!-- Sidebar -->
+        <aside
+          id="sidebar"
+          class="fixed inset-y-0 left-0 z-40 hidden w-72 shrink-0 border-r border-slate-800/70 bg-slate-950/90 backdrop-blur md:static md:inset-auto md:block md:w-72 md:rounded-none md:border-r-0 md:bg-transparent md:backdrop-blur-0"
+        >
+          <div class="h-full px-4 py-4 md:px-0 md:py-8">
+            <div
+              class="hidden items-center gap-3 rounded-2xl border border-slate-800/70 bg-slate-900/40 px-4 py-3 shadow-glow md:flex"
+            >
+              <div
+                class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-slate-950 font-black"
+              >
+                S
+              </div>
+              <div class="min-w-0">
+                <div class="truncate text-sm font-semibold">StockSim Pro</div>
+                <div class="truncate text-xs text-slate-400">Frontend-only trading sim</div>
+              </div>
+            </div>
+
+            <div class="mt-4 rounded-2xl border border-slate-800/70 bg-slate-900/30 p-4">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Wallet</div>
+              <div id="walletSidebar" class="mt-1 text-xl font-bold">—</div>
+              <div id="sessionUser" class="mt-1 text-xs text-slate-400">—</div>
+            </div>
+
+            <nav class="mt-4 space-y-1">
+              <a data-nav href="#/dashboard" class="navItem">Dashboard</a>
+              <a data-nav href="#/portfolio" class="navItem">Portfolio</a>
+              <a data-nav href="#/orders" class="navItem">Orders</a>
+              <a data-nav href="#/settings" class="navItem">Settings</a>
+            </nav>
+
+            <div class="mt-4 rounded-2xl border border-slate-800/70 bg-slate-900/30 p-4">
+              <div class="text-xs text-slate-400 leading-relaxed">
+                <span class="font-semibold text-slate-200">Disclaimer:</span> Demo-only simulation.
+                Credentials & data are stored in LocalStorage (not production secure).
+              </div>
+            </div>
+
+            <button
+              id="logoutBtn"
+              class="mt-4 w-full rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-sm font-semibold hover:bg-slate-900"
+            >
+              Logout
+            </button>
+          </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="w-full flex-1 min-w-0">
+          <div class="py-6 md:py-8">
+            <div
+              id="globalBanner"
+              class="mb-5 hidden rounded-2xl border border-slate-800/70 bg-slate-900/40 p-4 text-sm text-slate-200"
+            ></div>
+
+            <div id="page" class="min-h-[60vh] w-full min-w-0"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Toast host -->
+    <div
+      id="toastHost"
+      class="pointer-events-none fixed bottom-5 right-5 z-50 flex w-[min(92vw,420px)] flex-col gap-2"
+    ></div>
+
+    <!-- Modal host -->
+    <div id="modalHost"></div>
+
+    <style>
+      .navItem {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid transparent;
+        color: rgb(226 232 240);
+        background: rgba(15, 23, 42, 0.25);
+        transition: 150ms ease;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .navItem:hover {
+        background: rgba(15, 23, 42, 0.6);
+        border-color: rgba(148, 163, 184, 0.18);
+      }
+      .navItem[aria-current="page"] {
+        background: rgba(8, 145, 178, 0.22);
+        border-color: rgba(34, 211, 238, 0.35);
+        box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08) inset;
+      }
+    </style>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
